@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Money Run Game</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #111; }
+    canvas { display: block; margin: auto; background: #222; }
+  </style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+let canvas = document.getElementById("gameCanvas");
+let ctx = canvas.getContext("2d");
+
+let player = { x: 180, y: 500, w: 40, h: 40 };
+let coins = [];
+let score = 0;
+
+function spawnCoin() {
+  coins.push({ x: Math.random() * 360, y: 0, w: 20, h: 20 });
+}
+
+function update() {
+  ctx.clearRect(0, 0, 400, 600);
+
+  // Player
+  ctx.fillStyle = "lime";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  // Coins
+  ctx.fillStyle = "yellow";
+  coins.forEach((c, i) => {
+    c.y += 5;
+    ctx.fillRect(c.x, c.y, c.w, c.h);
+
+    // Collision
+    if (
+      c.x < player.x + player.w &&
+      c.x + c.w > player.x &&
+      c.y < player.y + player.h &&
+      c.y + c.h > player.y
+    ) {
+      coins.splice(i, 1);
+      score += 10;
+    }
+  });
+
+  // Score
+  ctx.fillStyle = "white";
+  ctx.fillText("Score: " + score, 10, 20);
+
+  requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") player.x -= 20;
+  if (e.key === "ArrowRight") player.x += 20;
+});
+
+setInterval(spawnCoin, 1000);
+update();
+</script>
+
+</body>
+</html>
